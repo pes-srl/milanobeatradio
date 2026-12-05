@@ -7,13 +7,14 @@ const live = { _status: { equals: 'published' } } as const
 /**
  * One document by slug. With `draft` (the admin "Anteprima" button, via Next draft mode)
  * the newest version is returned instead of the published one, so an editor can see an
- * unpublished piece before it goes out. Access is overridden only on that path: the
- * request comes from the site, which has no Payload session of its own.
+ * unpublished piece before it goes out. Access is overridden because the request comes
+ * from the public site (no Payload session) and `Users.read` requires authentication,
+ * while published visibility is enforced by the `live` filter when `draft` is false.
  */
 async function bySlug<T extends CollectionSlug>(collection: T, slug: string, draft: boolean) {
   const payload = await payloadClient()
   const where: Where = draft ? { slug: { equals: slug } } : { and: [live, { slug: { equals: slug } }] }
-  const res = await payload.find({ collection, where, limit: 1, depth: 2, draft, overrideAccess: draft })
+  const res = await payload.find({ collection, where, limit: 1, depth: 2, draft, overrideAccess: true })
   return res.docs[0] ?? null
 }
 

@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Category, Post } from '@/src/payload-types'
-import { IconLink } from '@/src/components/icons'
+import { IconLink, IconPerson } from '@/src/components/icons'
 import { imageAlt, imageUrl } from '@/src/lib/media'
 import { StatsRow } from './StatsRow'
 
@@ -16,6 +16,8 @@ const firstCategory = (post: Post): Category | null => {
 export function PostCard({ post, priority = false, variant = 'grid' }: Props) {
   const href = `/flash-news/${post.slug}`
   const cat = firstCategory(post)
+  const author = post.author && typeof post.author === 'object' ? post.author : null
+  const authorName = author ? [author.name, author.surname].filter(Boolean).join(' ') : ''
   const img = imageUrl(post.cover, variant === 'feature' ? 'hero' : 'card')
   const overlay = variant !== 'grid'
 
@@ -58,6 +60,12 @@ export function PostCard({ post, priority = false, variant = 'grid' }: Props) {
             {post.title}
           </Link>
         </h3>
+        {authorName && (
+          <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-white/95">
+            <IconPerson size={13} className="text-brand shrink-0" />
+            <span>{authorName}</span>
+          </div>
+        )}
         {variant === 'grid' && <StatsRow date={post.publishedAt} stats={post.stats} className="mt-3" />}
       </div>
     </article>

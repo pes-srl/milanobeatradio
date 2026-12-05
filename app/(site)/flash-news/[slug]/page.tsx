@@ -64,6 +64,10 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
 
   const cat = post.category?.find((c): c is Extract<typeof post.category[number], object> => typeof c === 'object')
   const author = post.author && typeof post.author === 'object' ? post.author : null
+  const authorName = author ? [author.name, author.surname].filter(Boolean).join(' ') : ''
+  const authorInitials = author
+    ? [author.name?.charAt(0), author.surname?.charAt(0)].filter(Boolean).join('').toUpperCase()
+    : ''
   const tags = (post.tags ?? []).filter((t): t is Tag => typeof t === 'object' && t !== null)
   const img = imageUrl(post.cover, 'hero')
 
@@ -153,10 +157,10 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
                   <span>{fmtDate(post.publishedAt)}</span>
                 </div>
               )}
-              {author?.name && (
-                <div className="flex items-center gap-2">
+              {authorName && (
+                <div className="inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/15 px-3.5 py-1 text-sm font-bold text-white shadow-sm">
                   <IconPerson size={16} className="text-brand" />
-                  <span>{author.name}</span>
+                  <span>{authorName}</span>
                 </div>
               )}
             </div>
@@ -201,16 +205,16 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               )}
 
               {/* Author + Tags Footer */}
-              {(author?.name || tags.length > 0) && (
+              {(authorName || tags.length > 0) && (
                 <div className="border-t border-white/10 pt-8 space-y-5">
-                  {author?.name && (
-                    <div className="flex items-center gap-3 p-4 rounded-xl border border-white/10 bg-white/[0.02]">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/20 text-brand font-bold text-sm">
-                        {author.name.charAt(0)}
+                  {authorName && (
+                    <div className="flex items-center gap-4 p-5 rounded-2xl border border-brand/30 bg-gradient-to-r from-brand/15 via-brand/5 to-white/[0.02] shadow-lg">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-brand/40 bg-brand/20 text-brand font-extrabold text-base">
+                        {authorInitials}
                       </div>
                       <div>
-                        <p className="text-xs text-white/50 uppercase font-bold tracking-wider">Articolo a cura di</p>
-                        <p className="text-sm font-bold text-white">{author.name}</p>
+                        <p className="text-xs text-brand uppercase font-bold tracking-wider">Articolo a cura di</p>
+                        <p className="text-base sm:text-lg font-extrabold text-white mt-0.5">{authorName}</p>
                       </div>
                     </div>
                   )}
