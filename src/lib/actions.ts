@@ -1,13 +1,21 @@
 'use server'
 
-import { getPosts, getEvents, getPodcasts } from './queries'
+import { getAuthorName, getPosts, getEvents, getPodcasts } from './queries'
 import type { Post, Event, Podcast } from '@/src/payload-types'
 
-export async function loadMorePosts(page: number, tag?: string): Promise<{ docs: Post[]; hasNextPage: boolean }> {
-  const res = await getPosts({ limit: 6, page, tag })
+export async function loadMorePosts(
+  page: number,
+  tag?: string,
+  author?: number,
+): Promise<{ docs: Post[]; hasNextPage: boolean; authorName?: string }> {
+  const [res, authorName] = await Promise.all([
+    getPosts({ limit: 6, page, tag, author }),
+    author && page === 1 ? getAuthorName(author) : Promise.resolve(undefined),
+  ])
   return {
     docs: JSON.parse(JSON.stringify(res.docs)),
     hasNextPage: res.hasNextPage,
+    authorName,
   }
 }
 

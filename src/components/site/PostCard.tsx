@@ -60,11 +60,14 @@ export function PostCard({ post, priority = false, variant = 'grid' }: Props) {
             {post.title}
           </Link>
         </h3>
-        {authorName && (
-          <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-white/95">
+        {author && authorName && (
+          <Link
+            href={`/flash-news?author=${author.id}`}
+            className="pointer-events-auto mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-white/95 transition hover:border-brand hover:bg-brand/25"
+          >
             <IconPerson size={13} className="text-brand shrink-0" />
             <span>{authorName}</span>
-          </div>
+          </Link>
         )}
         {variant === 'grid' && <StatsRow date={post.publishedAt} stats={post.stats} className="mt-3" />}
       </div>

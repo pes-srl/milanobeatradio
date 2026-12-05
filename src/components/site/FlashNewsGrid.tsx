@@ -9,9 +9,10 @@ type Props = {
   initialPosts: Post[]
   initialHasNextPage: boolean
   tag?: string
+  authorId?: number
 }
 
-export function FlashNewsGrid({ initialPosts, initialHasNextPage, tag }: Props) {
+export function FlashNewsGrid({ initialPosts, initialHasNextPage, tag, authorId }: Props) {
   const [posts, setPosts] = useState<Post[]>(initialPosts)
   const [page, setPage] = useState(1)
   const [hasNextPage, setHasNextPage] = useState(initialHasNextPage)
@@ -22,7 +23,7 @@ export function FlashNewsGrid({ initialPosts, initialHasNextPage, tag }: Props) 
     setLoading(true)
     try {
       const nextPage = page + 1
-      const res = await loadMorePosts(nextPage, tag)
+      const res = await loadMorePosts(nextPage, tag, authorId)
       setPosts((prev) => {
         const existingIds = new Set(prev.map((p) => p.id))
         const newDocs = res.docs.filter((p) => !existingIds.has(p.id))

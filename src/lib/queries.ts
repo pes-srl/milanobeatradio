@@ -40,13 +40,31 @@ export const getSite = cache(async () => {
   return payload.findGlobal({ slug: 'site', depth: 1 })
 })
 
-export async function getPosts(opts: { limit?: number; page?: number; category?: string; tag?: string } = {}) {
+export async function getPosts(opts: { limit?: number; page?: number; category?: string; tag?: string; author?: number } = {}) {
   const payload = await payloadClient()
   const where: Where = { and: [live] }
   if (opts.category) where.and!.push({ 'category.slug': { equals: opts.category } })
   if (opts.tag) where.and!.push({ 'tags.slug': { equals: opts.tag } })
+  if (opts.author) where.and!.push({ author: { equals: opts.author } })
   return payload.find({ collection: 'posts', where, sort: '-publishedAt', limit: opts.limit ?? 12, page: opts.page ?? 1, depth: 1 })
 }
+
+export const getAuthorName = cache(async (id: number): Promise<string | undefined> => {
+  const payload = await payloadClient()
+  try {
+    const user = await payload.findByID({
+      collection: 'users',
+      id,
+      depth: 0,
+      select: { name: true, surname: true },
+      overrideAccess: true,
+    })
+    const fullName = [user.name, user.surname].filter(Boolean).join(' ')
+    return fullName || undefined
+  } catch {
+    return undefined
+  }
+})
 
 export const getPost = cache(async (slug: string, draft = false) => {
   return bySlug('posts', slug, draft)
